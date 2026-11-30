@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  opentodo:
+    image: ghcr.io/opentodoapp/opentodo:stable
+    container_name: opentodo
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - opentodo-data:/data
+    environment:
+      - OPENTODO_BASE_URL=${OPENTODO_BASE_URL:-http://localhost:8080}
+      - OPENTODO_BIND=${OPENTODO_BIND:-0.0.0.0}
+      - OPENTODO_ALLOW_SIGNUP=${OPENTODO_ALLOW_SIGNUP:-false}
+      - OPENTODO_LOG_LEVEL=${OPENTODO_LOG_LEVEL:-info}
+      - OPENTODO_PUSH=${OPENTODO_PUSH:-on}
+      - OPENTODO_CALDAV=${OPENTODO_CALDAV:-false}
+      - OPENTODO_MCP=${OPENTODO_MCP:-false}
+      - OPENTODO_IMPORT_MAX_MB=${OPENTODO_IMPORT_MAX_MB:-20}
+      - OPENTODO_TRASH_RETENTION_DAYS=${OPENTODO_TRASH_RETENTION_DAYS:-30}
+      # OIDC (descomenta y configura si usas SSO)
+      # - OPENTODO_OIDC_ISSUER=
+      # - OPENTODO_OIDC_CLIENT_ID=
+      # - OPENTODO_OIDC_CLIENT_SECRET=
+      # - OPENTODO_OIDC_DISPLAY_NAME=
+      # - OPENTODO_OIDC_SSO_ONLY=
+      # Email a tarea (IMAP)
+      # - OPENTODO_EMAIL_ADDRESS=
+      # - OPENTODO_EMAIL_IMAP_HOST=
+      # - OPENTODO_EMAIL_IMAP_USER=
+      # - OPENTODO_EMAIL_IMAP_PASSWORD=
+      # - OPENTODO_EMAIL_IMAP_MAILBOX=INBOX
+      # - OPENTODO_EMAIL_POLL_SECONDS=60
+      # - OPENTODO_EMAIL_PROCESSED=move:OpenTodo/Processed
+      # Backups programados
+      # - OPENTODO_BACKUP_DESTINATION=local
+      # - OPENTODO_BACKUP_SCHEDULE=daily
+      # - OPENTODO_BACKUP_TIME=03:00
+      # - OPENTODO_BACKUP_KEEP=7
+      # - OPENTODO_BACKUP_PASSPHRASE_FILE=/run/secrets/opentodo_backup_passphrase
+    healthcheck:
+      test: ["/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+
+volumes:
+  opentodo-data:
+    driver: local
+
+networks:
+  default:
+    name: opentodo-network
